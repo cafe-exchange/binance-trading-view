@@ -193,7 +193,7 @@ function futuresInfoTable(): Promise<Record<string, SymbolInfo>> {
 export async function fetchSymbolInfo(market: Market, symbol: string, signal?: AbortSignal): Promise<SymbolInfo> {
   if (market === 'spot') {
     const info = await get<{ symbols: RawSymbol[] }>(market, `/exchangeInfo?symbol=${symbol}`, signal);
-    if (!info.symbols[0]) throw new ApiError(`Không tìm thấy symbol ${symbol}`, true);
+    if (!info.symbols[0]) throw new ApiError(`Symbol ${symbol} not found`, true);
     return toInfo(info.symbols[0]);
   }
   let table: Record<string, SymbolInfo>;
@@ -204,7 +204,7 @@ export async function fetchSymbolInfo(market: Market, symbol: string, signal?: A
     throw e;
   }
   const info = table[symbol];
-  if (!info) throw new ApiError(`Không tìm thấy symbol ${symbol} trên Futures`, true);
+  if (!info) throw new ApiError(`Symbol ${symbol} not found on Futures`, true);
   return info;
 }
 

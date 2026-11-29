@@ -56,14 +56,14 @@ export function OrderBook() {
       <header class="card-head small">
         <span class="card-brand">Order Book</span>
         <div class="ob-controls">
-          <button type="button" classList={{ active: settings.bookMode === 'both' }} title="Cả hai" onClick={() => setSettings('bookMode', 'both')}><Icon.bookBoth /></button>
-          <button type="button" classList={{ active: settings.bookMode === 'bids' }} title="Chỉ bids" onClick={() => setSettings('bookMode', 'bids')}><Icon.bookBids /></button>
-          <button type="button" classList={{ active: settings.bookMode === 'asks' }} title="Chỉ asks" onClick={() => setSettings('bookMode', 'asks')}><Icon.bookAsks /></button>
+          <button type="button" classList={{ active: settings.bookMode === 'both' }} title="Bids and asks" onClick={() => setSettings('bookMode', 'both')}><Icon.bookBoth /></button>
+          <button type="button" classList={{ active: settings.bookMode === 'bids' }} title="Bids only" onClick={() => setSettings('bookMode', 'bids')}><Icon.bookBids /></button>
+          <button type="button" classList={{ active: settings.bookMode === 'asks' }} title="Asks only" onClick={() => setSettings('bookMode', 'asks')}><Icon.bookAsks /></button>
           <select
             class="ob-group"
             value={settings.bookGroup}
             onChange={(e) => setSettings('bookGroup', Number(e.currentTarget.value))}
-            aria-label="Nhóm giá"
+            aria-label="Price grouping"
           >
             <For each={groups()}>{(o) => <option value={o.g} selected={settings.bookGroup === o.g}>{o.label}</option>}</For>
           </select>

@@ -68,7 +68,7 @@ export function SymbolSearch(p: { onClose: () => void }) {
         <input
           ref={input}
           value={q()}
-          placeholder="Tìm symbol, ví dụ BTC, PEPE…"
+          placeholder="Search symbol, e.g. BTC, PEPE…"
           spellcheck={false}
           autocomplete="off"
           onInput={(e) => setQ(e.currentTarget.value)}
@@ -93,14 +93,14 @@ export function SymbolSearch(p: { onClose: () => void }) {
       </div>
       <div class="search-head">
         <span>Symbol</span>
-        <span>Giá</span>
+        <span>Price</span>
         <span>24h</span>
         <span>Vol</span>
       </div>
       <div class="search-list">
-        <Show when={!list.loading} fallback={<div class="search-empty">Đang tải danh sách…</div>}>
-          <Show when={!list.error} fallback={<div class="search-empty">Không tải được danh sách symbol</div>}>
-            <Show when={rows().length} fallback={<div class="search-empty">Không có kết quả</div>}>
+        <Show when={!list.loading} fallback={<div class="search-empty">Loading symbols…</div>}>
+          <Show when={!list.error} fallback={<div class="search-empty">Could not load the symbol list</div>}>
+            <Show when={rows().length} fallback={<div class="search-empty">No results</div>}>
               <For each={rows()}>
                 {(s) => (
                   <div
@@ -112,7 +112,7 @@ export function SymbolSearch(p: { onClose: () => void }) {
                       <button
                         type="button"
                         class="fav"
-                        aria-label="Yêu thích"
+                        aria-label="Favorite"
                         onClick={(e) => { e.stopPropagation(); toggleFavorite(s.symbol); }}
                       >
                         <Icon.star on={settings.favorites.includes(s.symbol)} />

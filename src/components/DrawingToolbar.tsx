@@ -3,19 +3,19 @@ import { Icon } from '@/components/icons';
 import { setTool, tool, type DrawingTool } from '@/store';
 
 const TOOLS: { id: DrawingTool; title: string; icon: () => JSX.Element }[] = [
-  { id: 'cursor', title: 'Con trỏ (Esc)', icon: Icon.cursor },
+  { id: 'cursor', title: 'Cursor (Esc)', icon: Icon.cursor },
   { id: 'trend', title: 'Trend line', icon: Icon.trend },
   { id: 'ray', title: 'Ray', icon: Icon.ray },
   { id: 'hline', title: 'Horizontal line', icon: Icon.hline },
   { id: 'vline', title: 'Vertical line', icon: Icon.vline },
   { id: 'rect', title: 'Rectangle', icon: Icon.rect },
   { id: 'fib', title: 'Fibonacci retracement', icon: Icon.fib },
-  { id: 'measure', title: 'Đo giá / thời gian', icon: Icon.measure },
+  { id: 'measure', title: 'Measure price / time', icon: Icon.measure },
 ];
 
 export function DrawingToolbar(p: { onClear: () => void }) {
   return (
-    <div class="draw-bar" role="toolbar" aria-label="Công cụ vẽ">
+    <div class="draw-bar" role="toolbar" aria-label="Drawing tools">
       <For each={TOOLS}>
         {(t) => (
           <button
@@ -30,7 +30,7 @@ export function DrawingToolbar(p: { onClear: () => void }) {
         )}
       </For>
       <div class="draw-sep" />
-      <button type="button" title="Xóa tất cả hình vẽ" aria-label="Xóa tất cả hình vẽ" onClick={p.onClear}>
+      <button type="button" title="Remove all drawings" aria-label="Remove all drawings" onClick={p.onClear}>
         <Icon.trash />
       </button>
     </div>

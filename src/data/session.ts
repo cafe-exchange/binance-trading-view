@@ -250,7 +250,7 @@ export function startSession(market: Market, symbol: string, interval: Interval,
       // A bad symbol will never load; network hiccups are retried with backoff.
       if (e instanceof ApiError && e.fatal) return fail(e);
       const delay = Math.min(1000 * 2 ** attempt, 15000);
-      setLive('error', `${(e as Error).message || String(e)} · thử lại sau ${Math.round(delay / 1000)}s`);
+      setLive('error', `${(e as Error).message || String(e)} · retrying in ${Math.round(delay / 1000)}s`);
       setTimeout(() => void boot(attempt + 1), delay);
     }
   };

@@ -89,7 +89,7 @@ export function ChartCard() {
             class="tool-btn"
             classList={{ on: settings.heatmap }}
             onClick={() => setSettings('heatmap', !settings.heatmap)}
-            title="Heatmap thanh khoản orderbook"
+            title="Order-book liquidity heatmap"
           >
             <span class="dot" classList={{ lit: settings.heatmap }} /> Heatmap
           </button>
@@ -102,7 +102,7 @@ export function ChartCard() {
               { value: 'depth', label: 'Depth' },
             ]}
           />
-          <button type="button" class="tool-btn icon" title="Về giá hiện tại" onClick={() => ctl?.resetView()}>
+          <button type="button" class="tool-btn icon" title="Back to latest price" onClick={() => ctl?.resetView()}>
             <Icon.reset />
           </button>
         </div>
@@ -159,12 +159,12 @@ export function ChartCard() {
           </Show>
           <Show when={live.status === 'error'}>
             <div class="stage-msg err">
-              <b>Không tải được {settings.symbol}</b>
+              <b>Could not load {settings.symbol}</b>
               <span>{live.error}</span>
             </div>
           </Show>
           <Show when={live.status !== 'error' && !live.info}>
-            <div class="stage-msg">Đang tải {settings.symbol}…</div>
+            <div class="stage-msg">Loading {settings.symbol}…</div>
           </Show>
         </div>
       </div>
