@@ -16,8 +16,28 @@ Có thể chia sẻ link theo dạng `#<market>/<SYMBOL>/<interval>`, ví dụ `
 ## Deploy (GitHub Pages)
 
 Mỗi lần push lên `main`, workflow `.github/workflows/deploy.yml` sẽ chạy test, build rồi deploy `dist/`.
-Chỉ cần bật một lần: **Settings → Pages → Source: GitHub Actions**.
 Sau đó trang có địa chỉ `https://<user>.github.io/<repo>/`.
+
+### Cài đặt một lần
+
+1. Vào **Settings → Pages** của repo.
+2. Ở **Build and deployment → Source**, chọn **GitHub Actions**. Không chọn "Deploy from a branch".
+3. Vào tab **Actions**, chọn **Deploy to GitHub Pages**, bấm **Run workflow** (hoặc push một commit bất kỳ).
+4. Chạy xong, mở trang bằng **Cmd+Shift+R** (Windows: Ctrl+Shift+R), vì GitHub Pages cho trình duyệt cache 10 phút.
+
+### Lỗi `index.tsx` 404 khi mở trang
+
+Nếu console báo `Failed to load resource: 404` cho `index.tsx`, tức là Pages đang phục vụ source gốc thay vì bản build:
+Source vẫn đang là **Deploy from a branch**. Khi đó, mỗi lần push, lần deploy mặc định "pages build and deployment" chạy sau workflow và ghi đè `dist/` bằng `index.html` gốc (`<script src="/src/index.tsx">`).
+Cách sửa: đổi Source sang **GitHub Actions** như bước 2 ở trên, rồi chạy lại workflow.
+
+Kiểm tra nhanh bản đang được deploy:
+
+```bash
+curl -s https://<user>.github.io/<repo>/ | grep '<script'
+# Đúng:  <script type="module" crossorigin src="./assets/index-xxxx.js">
+# Sai:   <script type="module" src="/src/index.tsx">
+```
 
 ## Tính năng
 
