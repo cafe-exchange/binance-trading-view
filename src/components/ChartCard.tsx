@@ -1,0 +1,173 @@
+import { For, Show, createEffect, createSignal, on, onCleanup, onMount } from 'solid-js';
+import { ChartController, type Legend } from '@/chart/ChartController';
+import { DepthChart } from '@/components/DepthChart';
+import { DrawingToolbar } from '@/components/DrawingToolbar';
+import { Icon } from '@/components/icons';
+import { IndicatorMenu } from '@/components/IndicatorMenu';
+import { Seg } from '@/components/Seg';
+import { startSession, type Session } from '@/data/session';
+import { INTERVALS, fmtNum, fmtPct, intervalLabel, intervalShort } from '@/format';
+import { live, setSettings, setTool, settings, tool } from '@/store';
+import type { Interval } from '@/types';
+
+export function ChartCard() {
+  let host!: HTMLDivElement;
+  const [legend, setLegend] = createSignal<Legend | null>(null);
+  let ctl: ChartController | undefined;
+
+  onMount(() => {
+    let session: Session | null = null;
+    const c = new ChartController(host, {
+      onNeedHistory: () => void session?.loadMoreHistory(),
+      onLegend: setLegend,
+      getTool: tool,
+      setTool,
+    });
+    ctl = c;
+    if (import.meta.env.DEV) (window as unknown as { __tv: ChartController }).__tv = c;
+
+    createEffect(() => c.setIndicators(JSON.parse(JSON.stringify(settings.indicators))));
+    createEffect(() => c.heatmap.setEnabled(settings.heatmap));
+    createEffect(() => c.setTool(tool()));
+
+    createEffect(
+      on(
+        () => [settings.market, settings.symbol, settings.interval] as const,
+        ([market, symbol, interval]) => {
+          c.drawings.load(`tv:drawings:${market}:${symbol}`);
+          const s = startSession(market, symbol, interval, c);
+          session = s;
+          onCleanup(() => s.dispose());
+        },
+      ),
+    );
+
+    onCleanup(() => c.destroy());
+  });
+
+  const dec = () => live.info?.priceDec ?? 2;
+  const ohlc = () => {
+    const l = legend();
+    if (!l?.candle) return null;
+    const c = l.candle;
+    const base = l.prevClose ?? c.o;
+    return { c, chg: ((c.c - base) / base) * 100, amp: ((c.h - c.l) / c.l) * 100, up: c.c >= c.o };
+  };
+
+  return (
+    <section class="card chart-card">
+      <header class="card-head">
+        <div class="card-title">
+          <Icon.logo />
+          <span class="card-brand">Binance</span>
+          <span class="card-meta">
+            {settings.symbol}
+            {settings.market === 'futures' ? ' Perp' : ''} · {intervalLabel(settings.interval)}
+          </span>
+        </div>
+        <span
+          class="badge"
+          classList={{ off: live.status !== 'live', err: live.status === 'error' }}
+          title={live.error ?? undefined}
+        >
+          {live.status === 'live' ? 'Live' : live.status === 'error' ? 'Error' : 'Connecting'}
+        </span>
+      </header>
+
+      <div class="chart-toolbar">
+        <Seg<Interval>
+          size="sm"
+          class="intervals"
+          value={settings.interval}
+          onChange={(v) => setSettings('interval', v)}
+          options={INTERVALS.map((i) => ({ value: i, label: intervalShort(i), title: intervalLabel(i) }))}
+        />
+        <div class="toolbar-right">
+          <IndicatorMenu />
+          <button
+            type="button"
+            class="tool-btn"
+            classList={{ on: settings.heatmap }}
+            onClick={() => setSettings('heatmap', !settings.heatmap)}
+            title="Heatmap thanh khoản orderbook"
+          >
+            <span class="dot" classList={{ lit: settings.heatmap }} /> Heatmap
+          </button>
+          <Seg
+            size="sm"
+            value={settings.view}
+            onChange={(v) => setSettings('view', v)}
+            options={[
+              { value: 'candles', label: 'Candles' },
+              { value: 'depth', label: 'Depth' },
+            ]}
+          />
+          <button type="button" class="tool-btn icon" title="Về giá hiện tại" onClick={() => ctl?.resetView()}>
+            <Icon.reset />
+          </button>
+        </div>
+      </div>
+
+      <div class="chart-body">
+        <Show when={settings.view === 'candles'}>
+          <DrawingToolbar onClear={() => ctl?.drawings.clearAll()} />
+        </Show>
+        <div class="chart-stage">
+          <div class="chart-host" ref={host} classList={{ hidden: settings.view !== 'candles' }} />
+          <Show when={settings.view === 'candles'}>
+            <div class="legend">
+              <Show when={ohlc()}>
+                {(o) => (
+                  <div class="legend-row">
+                    <span>O <b classList={{ up: o().up, down: !o().up }}>{fmtNum(o().c.o, dec())}</b></span>
+                    <span>H <b classList={{ up: o().up, down: !o().up }}>{fmtNum(o().c.h, dec())}</b></span>
+                    <span>L <b classList={{ up: o().up, down: !o().up }}>{fmtNum(o().c.l, dec())}</b></span>
+                    <span>C <b classList={{ up: o().up, down: !o().up }}>{fmtNum(o().c.c, dec())}</b></span>
+                    <span>Change <b classList={{ up: o().chg >= 0, down: o().chg < 0 }}>{fmtPct(o().chg)}</b></span>
+                    <span>Range <b>{fmtPct(o().amp).replace('+', '')}</b></span>
+                  </div>
+                )}
+              </Show>
+              <div class="legend-row">
+                <For each={legend()?.main ?? []}>
+                  {(it) => (
+                    <span style={{ color: it.color }}>
+                      {it.label} <b>{it.value}</b>
+                    </span>
+                  )}
+                </For>
+              </div>
+            </div>
+            <For each={legend()?.panes ?? []}>
+              {(p) => (
+                <div class="legend pane-legend" style={{ top: `${p.top + 4}px` }}>
+                  <div class="legend-row">
+                    <For each={p.items}>
+                      {(it) => (
+                        <span style={{ color: it.color }}>
+                          {it.label} <b>{it.value}</b>
+                        </span>
+                      )}
+                    </For>
+                  </div>
+                </div>
+              )}
+            </For>
+          </Show>
+          <Show when={settings.view === 'depth'}>
+            <DepthChart />
+          </Show>
+          <Show when={live.status === 'error'}>
+            <div class="stage-msg err">
+              <b>Không tải được {settings.symbol}</b>
+              <span>{live.error}</span>
+            </div>
+          </Show>
+          <Show when={live.status !== 'error' && !live.info}>
+            <div class="stage-msg">Đang tải {settings.symbol}…</div>
+          </Show>
+        </div>
+      </div>
+    </section>
+  );
+}
