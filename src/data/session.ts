@@ -1,5 +1,6 @@
 import { batch } from 'solid-js';
 import {
+  ApiError,
   MARKETS,
   fetchDepth,
   fetchKlines,
@@ -80,15 +81,18 @@ export function startSession(market: Market, symbol: string, interval: Interval,
     if (resyncing || disposed) return;
     resyncing = true;
     book.reset();
-    for (let attempt = 0; attempt < 5 && !disposed; attempt++) {
+    // Keep trying until the book syncs: a failed snapshot only affects the book panel,
+    // so it must not put the whole session into the error state.
+    for (let attempt = 0; !disposed; attempt++) {
       try {
         const snap = await fetchDepth(market, symbol, signal);
         if (disposed) break;
         if (book.applySnapshot(snap)) break;
       } catch (e) {
-        fail(e);
+        if ((e as Error).name === 'AbortError') break;
+        console.warn('order book snapshot failed, retrying', e);
       }
-      await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
+      await new Promise((r) => setTimeout(r, Math.min(500 * 2 ** attempt, 10000)));
     }
     resyncing = false;
   };
@@ -210,7 +214,7 @@ export function startSession(market: Market, symbol: string, interval: Interval,
     timers.push(setInterval(oi, 15000));
   }
 
-  (async () => {
+  const boot = async (attempt: number): Promise<void> => {
     try {
       // exchangeInfo can be slow (futures: ~1.2 MB), so candles render first with a guessed
       // precision and the real tick size is applied when it lands.
@@ -242,9 +246,15 @@ export function startSession(market: Market, symbol: string, interval: Interval,
         infoP.then((i) => !disposed && applyInfo(i)).catch(fail);
       }
     } catch (e) {
-      fail(e);
+      if (disposed || (e as Error).name === 'AbortError') return;
+      // A bad symbol will never load; network hiccups are retried with backoff.
+      if (e instanceof ApiError && e.fatal) return fail(e);
+      const delay = Math.min(1000 * 2 ** attempt, 15000);
+      setLive('error', `${(e as Error).message || String(e)} · thử lại sau ${Math.round(delay / 1000)}s`);
+      setTimeout(() => void boot(attempt + 1), delay);
     }
-  })();
+  };
+  void boot(0);
 
   const doPing = () => ping(market).then((ms) => !disposed && setLive('latency', ms)).catch(() => !disposed && setLive('latency', null));
   void doPing();

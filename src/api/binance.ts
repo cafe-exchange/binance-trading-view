@@ -41,6 +41,8 @@ export class ApiError extends Error {
 }
 
 const hostIdx: Record<Market, number> = { spot: 0, futures: 0 };
+/** The futures exchangeInfo is ~1.2 MB, so allow slow links some room. */
+const REQUEST_TIMEOUT_MS = 12_000;
 
 export function restHost(market: Market): string {
   return MARKETS[market].rest[hostIdx[market]];
@@ -52,7 +54,11 @@ async function get<T>(market: Market, path: string, signal?: AbortSignal): Promi
   for (let k = 0; k < cfg.rest.length; k++) {
     const idx = (hostIdx[market] + k) % cfg.rest.length;
     try {
-      const res = await fetch(cfg.rest[idx] + cfg.prefix + path, { signal });
+      // A hung host must not block the fallback, so every request has its own timeout.
+      const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+      const res = await fetch(cfg.rest[idx] + cfg.prefix + path, {
+        signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+      });
       if (res.status === 400) {
         const body = (await res.json().catch(() => ({}))) as { msg?: string };
         throw new ApiError(body.msg ?? 'Bad request', true);
@@ -61,7 +67,8 @@ async function get<T>(market: Market, path: string, signal?: AbortSignal): Promi
       hostIdx[market] = idx;
       return (await res.json()) as T;
     } catch (e) {
-      if ((e as Error).name === 'AbortError') throw e;
+      // The caller cancelled (session disposed); a TimeoutError falls through to the next host.
+      if ((e as Error).name === 'AbortError' && signal?.aborted) throw e;
       if (e instanceof ApiError && e.fatal) throw e;
       lastErr = e;
     }
