@@ -33,7 +33,8 @@ export function SymbolSearch(p: { onClose: () => void }) {
   let root!: HTMLDivElement;
 
   onMount(() => {
-    input.focus();
+    // On touch devices, don't pop the keyboard over the list straight away.
+    if (!matchMedia('(pointer: coarse)').matches) input.focus();
     const away = (e: PointerEvent) => {
       if (!root.contains(e.target as Node)) p.onClose();
     };
@@ -62,7 +63,10 @@ export function SymbolSearch(p: { onClose: () => void }) {
   };
 
   return (
-    <div class="search-pop" ref={root}>
+    <>
+    <div class="sheet-backdrop" />
+    <div class="search-pop sheet" ref={root} role="dialog" aria-label="Select symbol">
+      <div class="search-top">
       <label class="search-input">
         <Icon.search />
         <input
@@ -82,6 +86,10 @@ export function SymbolSearch(p: { onClose: () => void }) {
           }}
         />
       </label>
+        <button type="button" class="sheet-close" aria-label="Close" onClick={p.onClose}>
+          <Icon.close />
+        </button>
+      </div>
       <div class="search-tabs">
         <For each={['★', ...QUOTES]}>
           {(t) => (
@@ -131,5 +139,6 @@ export function SymbolSearch(p: { onClose: () => void }) {
         </Show>
       </div>
     </div>
+    </>
   );
 }

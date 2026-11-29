@@ -65,7 +65,7 @@ export function DepthChart() {
       const Y = (q: number) => ph - (q / maxQ) * (ph - 12);
 
       // grid
-      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      ctx.strokeStyle = alpha(C.text, 0.06);
       ctx.lineWidth = 1;
       ctx.font = `11px ${FONT_MONO}`;
       ctx.fillStyle = C.muted;
@@ -133,7 +133,7 @@ export function DepthChart() {
           else break;
         }
         const text = `${fmtNum(p, dec)} · Σ ${fmtCompact(q)}`;
-        ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+        ctx.strokeStyle = alpha(C.text, 0.3);
         ctx.beginPath();
         ctx.moveTo(hover.x + 0.5, 0);
         ctx.lineTo(hover.x + 0.5, ph);
@@ -144,7 +144,7 @@ export function DepthChart() {
         const by = Math.max(4, hover.y - 30);
         ctx.beginPath();
         ctx.roundRect(bx, by, tw, 24, 7);
-        ctx.fillStyle = 'rgba(14,22,6,0.92)';
+        ctx.fillStyle = alpha(C.panel, 0.92);
         ctx.fill();
         ctx.strokeStyle = C.accent;
         ctx.stroke();

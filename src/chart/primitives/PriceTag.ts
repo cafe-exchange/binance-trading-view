@@ -62,7 +62,7 @@ export class PriceTagPrimitive extends BasePrimitive {
     if (x < 6) x = h.x + 14;
     const top = Math.max(2, Math.min(mediaSize.height - ph - 2, h.y - ph / 2));
     roundRect(ctx, x, top, w, ph, 7);
-    ctx.fillStyle = 'rgba(14,22,6,0.92)';
+    ctx.fillStyle = alpha(C.panel, 0.92);
     ctx.fill();
     ctx.lineWidth = 1.2;
     ctx.strokeStyle = C.accent;
@@ -90,7 +90,7 @@ export class PriceTagPrimitive extends BasePrimitive {
     ctx.fillText(fmtNum(this.price, this.priceDec), 3 + w / 2, top + 11.5);
     if (short) {
       ctx.font = `500 11px ${FONT_MONO}`;
-      ctx.fillStyle = 'rgba(11,20,0,0.7)';
+      ctx.fillStyle = alpha(C.accentInk, 0.7);
       ctx.fillText(short, 3 + w / 2, top + 26);
     }
     ctx.textAlign = 'left';

@@ -8,6 +8,7 @@ import { Seg } from '@/components/Seg';
 import { startSession, type Session } from '@/data/session';
 import { INTERVALS, fmtNum, fmtPct, intervalLabel, intervalShort } from '@/format';
 import { live, setSettings, setTool, settings, tool } from '@/store';
+import { applyTheme } from '@/theme';
 import type { Interval } from '@/types';
 
 export function ChartCard() {
@@ -29,6 +30,16 @@ export function ChartCard() {
     createEffect(() => c.setIndicators(JSON.parse(JSON.stringify(settings.indicators))));
     createEffect(() => c.heatmap.setEnabled(settings.heatmap));
     createEffect(() => c.setTool(tool()));
+    createEffect(
+      on(
+        () => [settings.theme, settings.upDown] as const,
+        ([theme, dir]) => {
+          applyTheme(theme, dir); // idempotent; guarantees C is current before the chart re-reads it
+          c.applyColors();
+        },
+        { defer: true },
+      ),
+    );
 
     createEffect(
       on(
@@ -91,7 +102,7 @@ export function ChartCard() {
             onClick={() => setSettings('heatmap', !settings.heatmap)}
             title="Order-book liquidity heatmap"
           >
-            <span class="dot" classList={{ lit: settings.heatmap }} /> Heatmap
+            <span class="dot" classList={{ lit: settings.heatmap }} /> <span class="btn-label">Heatmap</span><span class="btn-label-short">Heat</span>
           </button>
           <Seg
             size="sm"

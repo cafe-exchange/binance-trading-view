@@ -25,6 +25,15 @@ export const Icon = {
       <rect x="13" y="13" width="9" height="9" rx="2" fill="#a3f05a" opacity="0.55" />
     </svg>
   ),
+  palette: () => (
+    <Svg>
+      <path d="M12 3a9 9 0 100 18c1.1 0 1.6-.9 1.2-1.8l-.4-.9c-.4-.9.2-1.8 1.2-1.8H17a4 4 0 004-4c0-5-4-9.5-9-9.5z" />
+      <circle cx="7.5" cy="11" r="1.2" />
+      <circle cx="10" cy="7" r="1.2" />
+      <circle cx="15" cy="7.5" r="1.2" />
+    </Svg>
+  ),
+  close: () => <Svg><path d="M6 6l12 12M18 6L6 18" /></Svg>,
   cursor: () => <Svg><path d="M5 3l14 8-6 2-2 6z" /></Svg>,
   trend: () => <Svg><path d="M4 19L20 5" /><circle cx="4" cy="19" r="1.8" /><circle cx="20" cy="5" r="1.8" /></Svg>,
   ray: () => <Svg><path d="M4 18L21 6" /><circle cx="4" cy="18" r="1.8" /><path d="M17 6h4v4" /></Svg>,

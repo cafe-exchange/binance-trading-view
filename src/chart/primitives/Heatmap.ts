@@ -1,6 +1,7 @@
 import type { IPrimitivePaneView } from 'lightweight-charts';
 import type { Candle } from '@/types';
 import { BasePrimitive, MediaView, type MediaScope } from '@/chart/primitives/base';
+import { C, alpha } from '@/theme';
 
 /** Order-book liquidity captured at one moment; prices and sizes as parallel arrays. */
 export interface HeatSnapshot {
@@ -81,13 +82,13 @@ export class HeatmapPrimitive extends BasePrimitive {
     if (this.cache?.key !== key) this.cache = this.build(key, width, height);
 
     const c = this.cache;
-    ctx.fillStyle = 'rgba(255,255,255,0.028)';
+    ctx.fillStyle = alpha(C.text, 0.028);
     ctx.fill(c.base);
     for (let l = 0; l < LEVELS; l++) {
       const a = 0.06 + ((l + 1) / LEVELS) * 0.5;
-      ctx.fillStyle = `rgba(214,214,214,${(a * 0.7).toFixed(3)})`;
+      ctx.fillStyle = alpha(C.down, +(a * 0.7).toFixed(3));
       ctx.fill(c.ask[l]);
-      ctx.fillStyle = `rgba(163,240,90,${(a * 0.75).toFixed(3)})`;
+      ctx.fillStyle = alpha(C.up, +(a * 0.75).toFixed(3));
       ctx.fill(c.bid[l]);
     }
   }

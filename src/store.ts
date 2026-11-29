@@ -1,6 +1,7 @@
 import { createEffect, createRoot, createSignal } from 'solid-js';
 import { createStore } from 'solid-js/store';
 import { INTERVALS } from '@/format';
+import { applyTheme, type ThemeId, type UpDown } from '@/theme';
 import type { BookRow, Interval, Market, MarkInfo, Status, SymbolInfo, Ticker, Trade } from '@/types';
 
 export interface IndicatorSettings {
@@ -25,6 +26,8 @@ export interface Settings {
   /** Book grouping as a multiple of the symbol's tick size. */
   bookGroup: number;
   favorites: string[];
+  theme: ThemeId;
+  upDown: UpDown;
 }
 
 const SETTINGS_KEY = 'tv:settings:v1';
@@ -46,6 +49,8 @@ const defaults: Settings = {
   bookMode: 'both',
   bookGroup: 1,
   favorites: ['BTCUSDT', 'ETHUSDT', 'BNBUSDT', 'SOLUSDT', 'XRPUSDT'],
+  theme: 'lime',
+  upDown: 'green-up',
 };
 
 function loadSettings(): Settings {
@@ -113,6 +118,8 @@ export const [now, setNow] = createSignal(Date.now());
 setInterval(() => setNow(Date.now()), 1000);
 
 createRoot(() => {
+  // Runs synchronously on creation, so the first paint already has the saved colours.
+  createEffect(() => applyTheme(settings.theme, settings.upDown));
   createEffect(() => {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
   });

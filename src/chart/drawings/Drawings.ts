@@ -164,6 +164,8 @@ export class DrawingLayer extends BasePrimitive {
     }
     const hit = this.hitAt(x, y);
     if (hit) {
+      // Touch has no hover, so lock panning here before the chart sees the drag.
+      this.lockChart(true);
       this.select(hit.id);
       const orig = this.drawings.find((d) => d.id === hit.id)!;
       this.drag = { hit, start: pt, orig: structuredClone(orig) };
@@ -377,7 +379,7 @@ export class DrawingLayer extends BasePrimitive {
           const y = this.coords.toY(price);
           if (y === null) return;
           if (prevY !== null) {
-            ctx.fillStyle = alpha(i % 2 ? C.accent : '#ffffff', 0.05);
+            ctx.fillStyle = alpha(i % 2 ? C.accent : C.text, 0.05);
             ctx.fillRect(l, Math.min(prevY, y), r - l, Math.abs(y - prevY));
           }
           prevY = y;

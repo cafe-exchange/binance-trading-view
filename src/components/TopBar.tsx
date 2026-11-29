@@ -2,6 +2,7 @@ import { Show, createSignal } from 'solid-js';
 import { Icon } from '@/components/icons';
 import { Seg } from '@/components/Seg';
 import { SymbolSearch } from '@/components/SymbolSearch';
+import { ThemeMenu } from '@/components/ThemeMenu';
 import { fmtCompact, fmtCountdown, fmtNum, fmtPct } from '@/format';
 import { live, now, setSettings, settings } from '@/store';
 import type { Market } from '@/types';
@@ -76,6 +77,8 @@ export function TopBar() {
           />
         </Show>
       </div>
+
+      <ThemeMenu />
     </header>
   );
 }

@@ -82,29 +82,14 @@ export class ChartController {
   constructor(private readonly el: HTMLElement, private readonly cb: Callbacks) {
     this.chart = createChart(el, {
       autoSize: true,
-      layout: {
-        background: { type: ColorType.Solid, color: 'transparent' },
-        textColor: C.muted,
-        fontFamily: FONT_MONO,
-        fontSize: 11,
-        attributionLogo: false,
-        panes: { separatorColor: C.line2, separatorHoverColor: alpha(C.accent, 0.25), enableResize: true },
-      },
-      grid: { vertLines: { visible: false }, horzLines: { color: 'rgba(255,255,255,0.055)' } },
-      crosshair: {
-        mode: CrosshairMode.Normal,
-        vertLine: { color: 'rgba(255,255,255,0.22)', style: LineStyle.Dashed, labelBackgroundColor: '#1d2a10' },
-        horzLine: { color: alpha(C.accent, 0.45), style: LineStyle.Dashed, labelBackgroundColor: '#1d2a10' },
-      },
-      rightPriceScale: { borderColor: C.line, scaleMargins: { top: 0.1, bottom: 0.08 } },
-      timeScale: { borderColor: C.line, timeVisible: true, secondsVisible: false, rightOffset: 8, barSpacing: 9 },
+      ...chartColors(),
+      layout: { ...chartColors().layout, fontFamily: FONT_MONO, fontSize: 11, attributionLogo: false },
+      rightPriceScale: { ...chartColors().rightPriceScale, scaleMargins: { top: 0.1, bottom: 0.08 } },
+      timeScale: { ...chartColors().timeScale, timeVisible: true, secondsVisible: false, rightOffset: 8, barSpacing: 9 },
     });
 
     this.candleSeries = this.chart.addSeries(CandlestickSeries, {
-      upColor: C.up,
-      downColor: C.down,
-      wickUpColor: C.up,
-      wickDownColor: C.down,
+      ...candleColors(),
       borderVisible: false,
       lastValueVisible: false,
       priceLineVisible: false,
@@ -195,6 +180,17 @@ export class ChartController {
     this.tag.requestUpdate();
   }
 
+  /** Re-reads the live theme colours (see applyTheme) into the chart. */
+  applyColors(): void {
+    const c = chartColors();
+    this.chart.applyOptions({ ...c, layout: { ...c.layout } });
+    this.candleSeries.applyOptions(candleColors());
+    if (this.ind) this.setIndicators(this.ind);
+    this.heatmap.requestUpdate();
+    this.tag.requestUpdate();
+    this.drawings.requestUpdate();
+  }
+
   resetView(): void {
     this.chart.timeScale().applyOptions({ rightOffset: 8, barSpacing: 9 });
     this.chart.timeScale().scrollToRealTime();
@@ -280,7 +276,7 @@ export class ChartController {
         crosshairMarkerVisible: false, priceFormat: { type: 'price', precision: 2, minMove: 0.01 },
       }, pane);
       for (const lvl of [70, 30]) {
-        s.createPriceLine({ price: lvl, color: 'rgba(255,255,255,0.18)', lineStyle: LineStyle.Dashed, lineWidth: 1, axisLabelVisible: false, title: '' });
+        s.createPriceLine({ price: lvl, color: alpha(C.text, 0.18), lineStyle: LineStyle.Dashed, lineWidth: 1, axisLabelVisible: false, title: '' });
       }
       add({ series: s, pane, label: `RSI(${cfg.rsi.period})`, color: C.series[1], values: () => this.calc.rsi, fmt: (v) => fmtNum(v, 2) });
     }
@@ -431,6 +427,8 @@ export class ChartController {
   setTool(tool: DrawingTool): void {
     this.lock(tool !== 'cursor');
     this.el.style.cursor = tool === 'cursor' ? '' : 'crosshair';
+    // While drawing, a finger on the chart must draw instead of scrolling the page.
+    this.el.style.touchAction = tool === 'cursor' ? '' : 'none';
   }
 
   private bindPointer(): void {
@@ -483,6 +481,37 @@ export class ChartController {
       window.removeEventListener('keydown', key);
     });
   }
+}
+
+function chartColors() {
+  const crossLabel = alpha(C.accent, 0.18);
+  return {
+    layout: {
+      background: { type: ColorType.Solid, color: 'transparent' },
+      textColor: C.muted,
+      panes: { separatorColor: C.line2, separatorHoverColor: alpha(C.accent, 0.25), enableResize: true },
+    },
+    grid: { vertLines: { visible: false }, horzLines: { color: alpha(C.text, 0.055) } },
+    crosshair: {
+      mode: CrosshairMode.Normal,
+      vertLine: { color: alpha(C.text, 0.22), style: LineStyle.Dashed, labelBackgroundColor: mix(C.panel, crossLabel) },
+      horzLine: { color: alpha(C.accent, 0.45), style: LineStyle.Dashed, labelBackgroundColor: mix(C.panel, crossLabel) },
+    },
+    rightPriceScale: { borderColor: C.line },
+    timeScale: { borderColor: C.line },
+  };
+}
+
+function candleColors() {
+  return { upColor: C.up, downColor: C.down, wickUpColor: C.up, wickDownColor: C.down };
+}
+
+/** Flattens a translucent rgba() over a solid hex into a solid hex (crosshair labels must be opaque). */
+function mix(base: string, over: string): string {
+  const b = parseInt(base.slice(1), 16);
+  const [r, g, bl, a] = over.slice(5, -1).split(',').map(Number);
+  const ch = (shift: number, v: number) => Math.round(((b >> shift) & 255) * (1 - a) + v * a);
+  return `#${[ch(16, r), ch(8, g), ch(0, bl)].map((n) => n.toString(16).padStart(2, '0')).join('')}`;
 }
 
 function toBar(c: Candle) {

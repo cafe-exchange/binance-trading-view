@@ -91,10 +91,17 @@ export function IndicatorMenu() {
   return (
     <div class="ind-menu" ref={root}>
       <button type="button" class="tool-btn" classList={{ on: open() }} onClick={() => setOpen(!open())}>
-        Indicators <span class="count">{count()}</span> <Icon.chevron />
+        <span class="btn-label">Indicators</span><span class="btn-label-short">Ind</span> <span class="count">{count()}</span> <Icon.chevron />
       </button>
       <Show when={open()}>
-        <div class="popover ind-pop">
+        <div class="sheet-backdrop" onClick={() => setOpen(false)} />
+        <div class="popover ind-pop sheet" role="dialog" aria-label="Indicators">
+          <div class="sheet-head">
+            <span class="sheet-title">Indicators</span>
+            <button type="button" class="sheet-close" aria-label="Close" onClick={() => setOpen(false)}>
+              <Icon.close />
+            </button>
+          </div>
           <For each={ROWS}>
             {(r) => (
               <div class="ind-row">
@@ -106,8 +113,10 @@ export function IndicatorMenu() {
                   />
                   <span class="knob" />
                 </label>
-                <span class="ind-name">{r.name}</span>
-                <span class="ind-kind">{r.kind}</span>
+                <span class="ind-label">
+                  <span class="ind-name">{r.name}</span>
+                  <span class="ind-kind">{r.kind}</span>
+                </span>
                 {r.params()}
               </div>
             )}
