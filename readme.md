@@ -13,6 +13,12 @@ bun run build      # tsc + vite build → dist/
 
 Có thể chia sẻ link theo dạng `#<market>/<SYMBOL>/<interval>`, ví dụ `http://localhost:5173/#futures/BNBUSDT/1m`.
 
+## Deploy (GitHub Pages)
+
+Mỗi lần push lên `main`, workflow `.github/workflows/deploy.yml` sẽ chạy test, build rồi deploy `dist/`.
+Chỉ cần bật một lần: **Settings → Pages → Source: GitHub Actions**.
+Sau đó trang có địa chỉ `https://<user>.github.io/<repo>/`.
+
 ## Tính năng
 
 - **Candlestick realtime**: 12 khung thời gian (1m → 1W). Kéo chart sang trái để tải thêm lịch sử. Pill giá hiện tại kèm đếm ngược đến lúc đóng nến, pill crosshair hiện `% · giá`.
