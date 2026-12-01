@@ -30,6 +30,8 @@ interface Cache {
  */
 export class HeatmapPrimitive extends BasePrimitive {
   enabled = true;
+  /** Shade cells by order-book size (asks grey, bids lime). Off: only the background grid is drawn. */
+  liquidity = false;
   private snapshots = new Map<number, HeatSnapshot>();
   private latest: HeatSnapshot | null = null;
   private version = 0;
@@ -84,6 +86,7 @@ export class HeatmapPrimitive extends BasePrimitive {
     const c = this.cache;
     ctx.fillStyle = alpha(C.text, 0.045);
     ctx.fill(c.base);
+    if (!this.liquidity) return;
     for (let l = 0; l < LEVELS; l++) {
       const a = 0.06 + ((l + 1) / LEVELS) * 0.5;
       ctx.fillStyle = alpha(C.down, +(a * 0.85).toFixed(3));
@@ -108,7 +111,7 @@ export class HeatmapPrimitive extends BasePrimitive {
     const latest = this.latest;
     const series = this.series!;
     const ts = this.chart!.timeScale();
-    if (!latest) return out;
+    if (!latest || !this.liquidity) return out;
 
     const binCache = new Map<HeatSnapshot, { a: Float64Array; b: Float64Array }>();
     const bins = (s: HeatSnapshot) => {
