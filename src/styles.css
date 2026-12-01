@@ -11,10 +11,10 @@
   --text: #e8e8e8;
   --muted: #8a8a8a;
   --dim: #5a5a5a;
-  --accent: #a3f05a;
+  --accent: #78ef29;
   --accent-ink: #0b1400;
   --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
-  --up: #a3f05a;
+  --up: #78ef29;
   --down: #d6d6d6;
   --err: #ff7a7a;
   --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;

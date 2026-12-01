@@ -19,10 +19,10 @@ const Svg = (p: { children: JSX.Element; size?: number }) => (
 export const Icon = {
   logo: () => (
     <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="2" y="2" width="9" height="9" rx="2" fill="#a3f05a" />
+      <rect x="2" y="2" width="9" height="9" rx="2" fill="#78ef29" />
       <rect x="13" y="2" width="9" height="9" rx="2" fill="#e8e8e8" opacity="0.9" />
       <rect x="2" y="13" width="9" height="9" rx="2" fill="#e8e8e8" opacity="0.5" />
-      <rect x="13" y="13" width="9" height="9" rx="2" fill="#a3f05a" opacity="0.55" />
+      <rect x="13" y="13" width="9" height="9" rx="2" fill="#78ef29" opacity="0.55" />
     </svg>
   ),
   palette: () => (
@@ -54,7 +54,7 @@ export const Icon = {
   bookBoth: () => (
     <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
       <rect x="1" y="1" width="6" height="6.5" rx="1" fill="#d6d6d6" opacity=".7" />
-      <rect x="1" y="8.5" width="6" height="6.5" rx="1" fill="#a3f05a" />
+      <rect x="1" y="8.5" width="6" height="6.5" rx="1" fill="#78ef29" />
       <rect x="9" y="1" width="6" height="2" rx="1" fill="currentColor" opacity=".5" />
       <rect x="9" y="5" width="6" height="2" rx="1" fill="currentColor" opacity=".5" />
       <rect x="9" y="9" width="6" height="2" rx="1" fill="currentColor" opacity=".5" />
@@ -63,7 +63,7 @@ export const Icon = {
   ),
   bookBids: () => (
     <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-      <rect x="1" y="1" width="6" height="14" rx="1" fill="#a3f05a" />
+      <rect x="1" y="1" width="6" height="14" rx="1" fill="#78ef29" />
       <rect x="9" y="1" width="6" height="2" rx="1" fill="currentColor" opacity=".5" />
       <rect x="9" y="5" width="6" height="2" rx="1" fill="currentColor" opacity=".5" />
       <rect x="9" y="9" width="6" height="2" rx="1" fill="currentColor" opacity=".5" />
