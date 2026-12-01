@@ -21,6 +21,8 @@ export interface Settings {
   interval: Interval;
   view: 'candles' | 'depth';
   heatmap: boolean;
+  /** Price ladder (DOM) docked to the right of the chart. */
+  ladder: boolean;
   indicators: IndicatorSettings;
   bookMode: 'both' | 'bids' | 'asks';
   /** Book grouping as a multiple of the symbol's tick size. */
@@ -38,6 +40,7 @@ const defaults: Settings = {
   interval: '1m',
   view: 'candles',
   heatmap: true,
+  ladder: true,
   indicators: {
     ma: { on: true, periods: [7, 25, 99] },
     ema: { on: false, periods: [12, 26] },
@@ -111,6 +114,13 @@ export interface BookView {
 }
 
 export const [bookView, setBookView] = createSignal<BookView>({ asks: [], bids: [], maxCum: 0, spread: 0 });
+
+export interface LadderLevel {
+  price: number;
+  qty: number;
+}
+/** Raw tick levels nearest the touch for the in-chart price ladder; asks ascending, bids descending. */
+export const [ladderView, setLadderView] = createSignal<{ asks: LadderLevel[]; bids: LadderLevel[] }>({ asks: [], bids: [] });
 export const [trades, setTrades] = createSignal<Trade[]>([]);
 
 /** A one-second clock for countdowns. */

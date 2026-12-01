@@ -345,6 +345,43 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .chart-host { position: absolute; inset: 0; }
 .chart-host.hidden { visibility: hidden; }
 
+/* ---------------------------------------------------------------- price ladder (in-chart DOM) */
+
+.ladder {
+  width: 168px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--line-2);
+  background: var(--panel);
+  overflow: hidden;
+  font: 13px var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+/* Both halves share the height so the touch sits in the middle; asks clip from the top. */
+.lad-side { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.lad-side.asks { flex: none; justify-content: flex-end; border-bottom: 1.5px solid var(--up); transition: height 0.12s ease-out; }
+.lad-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 24px;
+  flex-shrink: 0;
+  padding: 0 6px 0 10px;
+  color: color-mix(in srgb, var(--text) 82%, transparent);
+}
+.lad-row.last { background: var(--hover); color: var(--text); font-weight: 700; }
+.lad-q { position: relative; flex: 1; display: flex; justify-content: flex-end; align-self: stretch; align-items: center; }
+.lad-q i { position: absolute; right: 0; top: 2px; bottom: 2px; transition: width 0.12s linear; }
+.lad-q span { position: relative; padding-right: 5px; }
+.lad-row.ask .lad-q { color: var(--text); }
+.lad-row.ask .lad-q i { background: color-mix(in srgb, var(--down) 14%, transparent); }
+.lad-row.ask.last .lad-q i { background: color-mix(in srgb, var(--down) 22%, transparent); }
+.lad-row.bid .lad-q { color: var(--up); }
+.lad-row.bid .lad-q i { background: color-mix(in srgb, var(--up) 16%, transparent); }
+.lad-row.bid.last .lad-q i { background: color-mix(in srgb, var(--up) 26%, transparent); }
+
 /* Full screen: native :fullscreen or the CSS fallback for browsers without element fullscreen. */
 .chart-card.full {
   position: fixed;
@@ -727,6 +764,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
   .btn-label-short { display: inline; }
 
   .chart-body { flex-direction: column-reverse; }
+  /* Too narrow to share the width with the chart; the Order Book panel covers it on phones. */
+  .ladder, .ladder-btn { display: none; }
   .chart-stage { height: 58vh; height: 58dvh; min-height: 320px; flex: none; }
   .draw-bar {
     width: auto;

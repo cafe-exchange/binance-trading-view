@@ -4,6 +4,7 @@ import { DepthChart } from '@/components/DepthChart';
 import { DrawingToolbar } from '@/components/DrawingToolbar';
 import { Icon } from '@/components/icons';
 import { IndicatorMenu } from '@/components/IndicatorMenu';
+import { PriceLadder } from '@/components/PriceLadder';
 import { Seg } from '@/components/Seg';
 import { startSession, type Session } from '@/data/session';
 import { INTERVALS, fmtNum, fmtPct, intervalLabel, intervalShort } from '@/format';
@@ -16,6 +17,7 @@ export function ChartCard() {
   let card!: HTMLElement;
   const [legend, setLegend] = createSignal<Legend | null>(null);
   const [full, setFull] = createSignal(false);
+  const [splitY, setSplitY] = createSignal<number | null>(null);
   let ctl: ChartController | undefined;
 
   // Native Fullscreen API where supported; iPhone Safari has no element fullscreen, so fall back to
@@ -80,7 +82,22 @@ export function ChartCard() {
       ),
     );
 
-    onCleanup(() => c.destroy());
+    // Track where the last price sits on the chart so the ladder's ask/bid split follows it through
+    // ticks, scrolls, zooms and autoscale. One coordinate lookup per frame; the signal dedupes.
+    let raf = 0;
+    const track = () => {
+      raf = requestAnimationFrame(track);
+      if (!settings.ladder || settings.view !== 'candles') return;
+      const p = live.lastPrice;
+      const y = p === null ? null : c.candleSeries.priceToCoordinate(p);
+      setSplitY(y === null ? null : Math.round(y));
+    };
+    raf = requestAnimationFrame(track);
+
+    onCleanup(() => {
+      cancelAnimationFrame(raf);
+      c.destroy();
+    });
   });
 
   const dec = () => live.info?.priceDec ?? 2;
@@ -130,6 +147,16 @@ export function ChartCard() {
             title="Order-book liquidity heatmap"
           >
             <span class="dot" classList={{ lit: settings.heatmap }} /> <span class="btn-label">Heatmap</span><span class="btn-label-short">Heat</span>
+          </button>
+          <button
+            type="button"
+            class="tool-btn ladder-btn"
+            classList={{ on: settings.ladder }}
+            onClick={() => setSettings('ladder', !settings.ladder)}
+            title="Price ladder beside the chart"
+            aria-pressed={settings.ladder}
+          >
+            <span class="dot" classList={{ lit: settings.ladder }} /> DOM
           </button>
           <Seg
             size="sm"
@@ -218,6 +245,9 @@ export function ChartCard() {
             <div class="stage-msg">Loading {settings.symbol}…</div>
           </Show>
         </div>
+        <Show when={settings.view === 'candles' && settings.ladder}>
+          <PriceLadder splitY={splitY()} />
+        </Show>
       </div>
     </section>
   );

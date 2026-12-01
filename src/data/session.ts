@@ -18,11 +18,13 @@ import type { ChartController } from '@/chart/ChartController';
 import type { HeatSnapshot } from '@/chart/primitives/Heatmap';
 import { OrderBook, groupLevels, type DepthEvent, type Level } from '@/data/orderbook';
 import { INTERVAL_SEC, toChartTime } from '@/format';
-import { setBookView, setLive, setTrades, settings } from '@/store';
+import { setBookView, setLadderView, setLive, setTrades, settings } from '@/store';
 import type { BookRow, Candle, Interval, Market, SymbolInfo, Trade } from '@/types';
 
 /** Rows per side the order-book panel can fit; set by the panel from its size. */
 export const bookLayout = { rows: 12 };
+/** Rows per side the in-chart price ladder can fit; set by the ladder from its size. */
+export const ladderLayout = { rows: 0 };
 
 /** The live book, read by the depth chart. */
 export const current: { book: OrderBook | null } = { book: null };
@@ -55,6 +57,7 @@ export function startSession(market: Market, symbol: string, interval: Interval,
   });
   setTrades([]);
   setBookView({ asks: [], bids: [], maxCum: 0, spread: 0 });
+  setLadderView({ asks: [], bids: [] });
 
   const fail = (e: unknown) => {
     if (disposed || (e as Error).name === 'AbortError') return;
@@ -127,6 +130,12 @@ export function startSession(market: Market, symbol: string, interval: Interval,
     const b = cumRows(bids);
     const a = cumRows(asks);
     const maxCum = Math.max(b[b.length - 1]?.cum ?? 0, a[a.length - 1]?.cum ?? 0);
+    // The ladder always shows raw tick levels, independent of the panel's grouping and mode.
+    const lr = settings.ladder ? ladderLayout.rows : 0;
+    setLadderView({
+      asks: lr ? book.sortedAsks(lr).map(([price, qty]) => ({ price, qty })) : [],
+      bids: lr ? book.sortedBids(lr).map(([price, qty]) => ({ price, qty })) : [],
+    });
     setBookView({ asks: a, bids: b, maxCum, spread });
   };
 
