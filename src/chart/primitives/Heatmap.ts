@@ -82,13 +82,13 @@ export class HeatmapPrimitive extends BasePrimitive {
     if (this.cache?.key !== key) this.cache = this.build(key, width, height);
 
     const c = this.cache;
-    ctx.fillStyle = alpha(C.text, 0.028);
+    ctx.fillStyle = alpha(C.text, 0.045);
     ctx.fill(c.base);
     for (let l = 0; l < LEVELS; l++) {
       const a = 0.06 + ((l + 1) / LEVELS) * 0.5;
-      ctx.fillStyle = alpha(C.down, +(a * 0.7).toFixed(3));
+      ctx.fillStyle = alpha(C.down, +(a * 0.85).toFixed(3));
       ctx.fill(c.ask[l]);
-      ctx.fillStyle = alpha(C.up, +(a * 0.75).toFixed(3));
+      ctx.fillStyle = alpha(C.up, +(a * 0.9).toFixed(3));
       ctx.fill(c.bid[l]);
     }
   }
