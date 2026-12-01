@@ -44,6 +44,8 @@ export const Icon = {
   measure: () => <Svg><path d="M4 20V8M4 20h12" /><path d="M8 16l10-10M14 6h4v4" /></Svg>,
   trash: () => <Svg><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></Svg>,
   reset: () => <Svg><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" /></Svg>,
+  expand: () => <Svg><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></Svg>,
+  collapse: () => <Svg><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /></Svg>,
   star: (p: { on: boolean }) => (
     <svg width="14" height="14" viewBox="0 0 24 24" fill={p.on ? '#f5c451' : 'none'} stroke={p.on ? '#f5c451' : 'currentColor'} stroke-width="1.8" aria-hidden="true">
       <path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z" />

@@ -13,8 +13,35 @@ import type { Interval } from '@/types';
 
 export function ChartCard() {
   let host!: HTMLDivElement;
+  let card!: HTMLElement;
   const [legend, setLegend] = createSignal<Legend | null>(null);
+  const [full, setFull] = createSignal(false);
   let ctl: ChartController | undefined;
+
+  // Native Fullscreen API where supported; iPhone Safari has no element fullscreen, so fall back to
+  // pinning the card over the viewport with CSS.
+  const native = () => typeof card.requestFullscreen === 'function' && document.fullscreenEnabled;
+  const toggleFull = () => {
+    if (native()) {
+      if (document.fullscreenElement) void document.exitFullscreen();
+      else card.requestFullscreen().catch(() => setFull(true));
+    } else {
+      setFull(!full());
+    }
+  };
+
+  onMount(() => {
+    const onFsChange = () => setFull(document.fullscreenElement === card);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && full() && !document.fullscreenElement) setFull(false);
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('keydown', onKey);
+    onCleanup(() => {
+      document.removeEventListener('fullscreenchange', onFsChange);
+      document.removeEventListener('keydown', onKey);
+    });
+  });
 
   onMount(() => {
     let session: Session | null = null;
@@ -66,7 +93,7 @@ export function ChartCard() {
   };
 
   return (
-    <section class="card chart-card">
+    <section class="card chart-card" classList={{ full: full() }} ref={card}>
       <header class="card-head">
         <div class="card-title">
           <Icon.logo />
@@ -115,6 +142,19 @@ export function ChartCard() {
           />
           <button type="button" class="tool-btn icon" title="Back to latest price" onClick={() => ctl?.resetView()}>
             <Icon.reset />
+          </button>
+          <button
+            type="button"
+            class="tool-btn icon"
+            classList={{ on: full() }}
+            title={full() ? 'Exit full screen (Esc)' : 'Full screen'}
+            aria-label={full() ? 'Exit full screen' : 'Full screen'}
+            aria-pressed={full()}
+            onClick={toggleFull}
+          >
+            <Show when={full()} fallback={<Icon.expand />}>
+              <Icon.collapse />
+            </Show>
           </button>
         </div>
       </div>
